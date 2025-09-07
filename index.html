@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spanish Vocabulary Flashcards</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+
+        h1 {
+            color: white;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .flashcard-container {
+            perspective: 1000px;
+            margin-bottom: 30px;
+        }
+
+        .flashcard {
+            width: 100%;
+            height: 300px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.6s;
+            cursor: pointer;
+        }
+
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: bold;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .card-front {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            color: white;
+        }
+
+        .card-back {
+            background: linear-gradient(135deg, #4ecdc4, #6bcf7f);
+            color: white;
+            transform: rotateY(180deg);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .progress {
+            color: white;
+            font-size: 1.2em;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .shuffle-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e8e);
+            margin-top: 10px;
+        }
+
+        .stats {
+            color: white;
+            margin-top: 15px;
+            font-size: 1.1em;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        @media (max-width: 600px) {
+            .flashcard {
+                height: 250px;
+            }
+            
+            .card-face {
+                font-size: 1.5em;
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Spanish Vocabulary Flashcards</h1>
+        
+        <div class="controls">
+            <button class="btn" onclick="previousCard()">← Previous</button>
+            <div class="progress">
+                <span id="current">1</span> / <span id="total">50</span>
+            </div>
+            <button class="btn" onclick="nextCard()">Next →</button>
+        </div>
+
+        <div class="flashcard-container">
+            <div class="flashcard" onclick="flipCard()">
+                <div class="card-face card-front" id="front">
+                    <div id="spanish-word">hola</div>
+                </div>
+                <div class="card-face card-back" id="back">
+                    <div id="english-word">hello</div>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn shuffle-btn" onclick="shuffleCards()">🔀 Shuffle Cards</button>
+        
+        <div class="stats">
+            <div>Cards Viewed: <span id="viewed">0</span>/50</div>
+        </div>
+    </div>
+
+    <script>
+        const vocabulary = [
+            {spanish: "hola", english: "hello"},
+            {spanish: "adiós", english: "goodbye"},
+            {spanish: "por favor", english: "please"},
+            {spanish: "gracias", english: "thank you"},
+            {spanish: "de nada", english: "you're welcome"},
+            {spanish: "perdón", english: "excuse me/sorry"},
+            {spanish: "lo siento", english: "I'm sorry"},
+            {spanish: "sí", english: "yes"},
+            {spanish: "no", english: "no"},
+            {spanish: "quizás", english: "maybe"},
+            {spanish: "el agua", english: "water"},
+            {spanish: "la comida", english: "food"},
+            {spanish: "el pan", english: "bread"},
+            {spanish: "la leche", english: "milk"},
+            {spanish: "el café", english: "coffee"},
+            {spanish: "el té", english: "tea"},
+            {spanish: "la fruta", english: "fruit"},
+            {spanish: "la verdura", english: "vegetable"},
+            {spanish: "la carne", english: "meat"},
+            {spanish: "el pollo", english: "chicken"},
+            {spanish: "la casa", english: "house"},
+            {spanish: "el coche", english: "car"},
+            {spanish: "la escuela", english: "school"},
+            {spanish: "el trabajo", english: "work"},
+            {spanish: "el hospital", english: "hospital"},
+            {spanish: "la tienda", english: "store"},
+            {spanish: "el parque", english: "park"},
+            {spanish: "la playa", english: "beach"},
+            {spanish: "la montaña", english: "mountain"},
+            {spanish: "el río", english: "river"},
+            {spanish: "la familia", english: "family"},
+            {spanish: "el padre", english: "father"},
+            {spanish: "la madre", english: "mother"},
+            {spanish: "el hijo", english: "son"},
+            {spanish: "la hija", english: "daughter"},
+            {spanish: "el hermano", english: "brother"},
+            {spanish: "la hermana", english: "sister"},
+            {spanish: "el abuelo", english: "grandfather"},
+            {spanish: "la abuela", english: "grandmother"},
+            {spanish: "el amigo", english: "friend (male)"},
+            {spanish: "la amiga", english: "friend (female)"},
+            {spanish: "rojo", english: "red"},
+            {spanish: "azul", english: "blue"},
+            {spanish: "verde", english: "green"},
+            {spanish: "amarillo", english: "yellow"},
+            {spanish: "negro", english: "black"},
+            {spanish: "blanco", english: "white"},
+            {spanish: "grande", english: "big"},
+            {spanish: "pequeño", english: "small"},
+            {spanish: "bueno", english: "good"}
+        ];
+
+        let currentCardIndex = 0;
+        let isFlipped = false;
+        let viewedCards = new Set();
+
+        function updateCard() {
+            const card = vocabulary[currentCardIndex];
+            document.getElementById('spanish-word').textContent = card.spanish;
+            document.getElementById('english-word').textContent = card.english;
+            document.getElementById('current').textContent = currentCardIndex + 1;
+            
+            // Reset flip state
+            document.querySelector('.flashcard').classList.remove('flipped');
+            isFlipped = false;
+            
+            // Update viewed cards
+            viewedCards.add(currentCardIndex);
+            document.getElementById('viewed').textContent = viewedCards.size;
+        }
+
+        function flipCard() {
+            const flashcard = document.querySelector('.flashcard');
+            flashcard.classList.toggle('flipped');
+            isFlipped = !isFlipped;
+        }
+
+        function nextCard() {
+            currentCardIndex = (currentCardIndex + 1) % vocabulary.length;
+            updateCard();
+        }
+
+        function previousCard() {
+            currentCardIndex = (currentCardIndex - 1 + vocabulary.length) % vocabulary.length;
+            updateCard();
+        }
+
+        function shuffleCards() {
+            // Fisher-Yates shuffle algorithm
+            for (let i = vocabulary.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [vocabulary[i], vocabulary[j]] = [vocabulary[j], vocabulary[i]];
+            }
+            currentCardIndex = 0;
+            updateCard();
+        }
+
+        // Keyboard navigation
+        document.addEventListener('keydown', function(event) {
+            switch(event.key) {
+                case 'ArrowLeft':
+                    previousCard();
+                    break;
+                case 'ArrowRight':
+                    nextCard();
+                    break;
+                case ' ':
+                case 'Enter':
+                    event.preventDefault();
+                    flipCard();
+                    break;
+            }
+        });
+
+        // Initialize the first card
+        updateCard();
+    </script>
+</body>
+</html>
